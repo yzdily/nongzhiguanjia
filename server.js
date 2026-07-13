@@ -12,8 +12,9 @@ app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 // ==================== 健康检查 (Railway) ====================
 // Railway 默认探测 GET /，需要快速返回 200
-app.get('/health', (req, res) => {
-    res.status(200).json({ status: 'ok' });
+app.get('/', (req, res) => {
+    console.log(`[HEALTH] GET / Accept="${req.get('Accept')}" User-Agent="${req.get('User-Agent')}"`);
+    res.status(200).json({ status: 'ok', uptime: process.uptime() });
 });
 
 // 静态文件（放在健康检查路由之后）
