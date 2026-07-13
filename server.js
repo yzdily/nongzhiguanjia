@@ -5,11 +5,18 @@ const path = require('path');
 require('dotenv').config();
 
 const app = express();
-const PORT = process.env.PORT || 8080;
+const PORT = process.env.PORT || process.env.RAILWAY_PORT || 8080;
 
 // 中间件
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
+// ==================== 健康检查 (Railway) ====================
+// Railway 默认探测 GET /，需要快速返回 200
+app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'ok' });
+});
+
+// 静态文件（放在健康检查路由之后）
 app.use(express.static(path.join(__dirname)));
 
 // 从环境变量读取API密钥（安全存储）
@@ -392,18 +399,33 @@ app.get('/api/health', (req, res) => {
 });
 
 // 启动服务器
-// 关键修改：添加 '0.0.0.0' 作为第二个参数
-// 这表示监听所有网络接口，允许外部（如Railway网关）访问
-app.listen(PORT, '0.0.0.0', () => {
+const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`=================================`);
     console.log(`🌾 农智管家后端服务已启动`);
-    console.log(`📍 访问地址: http://0.0.0.0:${PORT}`); // 修改这里，更准确地反映监听地址
+    console.log(`📍 访问地址: http://0.0.0.0:${PORT}`);
     console.log(`=================================`);
     console.log(`API状态:`);
-    console.log(` - 天气API: ${QWEATHER_KEY ? '✅ 已配置' : '❌ 未配置'}`);
-    console.log(` - 百度AI: ${BAIDU_API_KEY ? '✅ 已配置' : '❌ 未配置'}`);
-    console.log(` - 大模型: ${LLM_API_KEY ? '✅ 已配置' : '❌ 未配置'}`);
-    console.log(` - 市场行情: ✅ 已启用`);
-    console.log(` - 传感器数据: ✅ 已启用`);
+    console.log(`  - 天气API: ${QWEATHER_KEY ? '✅ 已配置' : '❌ 未配置'}`);
+    console.log(`  - 百度AI: ${BAIDU_API_KEY ? '✅ 已配置' : '❌ 未配置'}`);
+    console.log(`  - 大模型: ${LLM_API_KEY ? '✅ 已配置' : '❌ 未配置'}`);
+    console.log(`  - 市场行情: ✅ 已启用`);
+    console.log(`  - 传感器数据: ✅ 已启用`);
     console.log(`=================================`);
+});
+
+// 优雅关闭：Railway 发 SIGTERM 时，先关掉 HTTP 服务再退出
+process.on('SIGTERM', () => {
+    console.log('收到 SIGTERM 信号，正在关闭服务...');
+    server.close(() => {
+        console.log('服务已关闭');
+        process.exit(0);
+    });
+});
+
+process.on('SIGINT', () => {
+    console.log('收到 SIGINT 信号，正在关闭服务...');
+    server.close(() => {
+        console.log('服务已关闭');
+        process.exit(0);
+    });
 });
