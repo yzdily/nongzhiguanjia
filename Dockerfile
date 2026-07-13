@@ -2,11 +2,11 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-COPY index/package*.json ./
+COPY package*.json ./
 
 RUN npm ci --only=production
 
-COPY index/ .
+COPY . .
 
 EXPOSE 3000
 
