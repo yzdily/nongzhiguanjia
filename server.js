@@ -10,14 +10,20 @@ const PORT = process.env.PORT || process.env.RAILWAY_PORT || 8080;
 // 中间件
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
-// ==================== 健康检查 (Railway) ====================
-// Railway 默认探测 GET /，需要快速返回 200
+// ==================== 根路径：始终返回轻量 JSON（Railway 健康检查用） ====================
+// 前端页面请直接访问 /index.html
 app.get('/', (req, res) => {
+    // 打印请求头，便于诊断 Railway 健康检查实际发的 Accept 值
     console.log(`[HEALTH] GET / Accept="${req.get('Accept')}" User-Agent="${req.get('User-Agent')}"`);
     res.status(200).json({ status: 'ok', uptime: process.uptime() });
 });
 
-// 静态文件（放在健康检查路由之后）
+// 独立健康检查端点
+app.get('/health', (req, res) => {
+    res.status(200).send('OK');
+});
+
+// 静态文件（CSS/JS/图片等资源）
 app.use(express.static(path.join(__dirname)));
 
 // 从环境变量读取API密钥（安全存储）
@@ -399,11 +405,15 @@ app.get('/api/health', (req, res) => {
     });
 });
 
+// 启动前：打印环境变量用于诊断
+console.log(`[ENV] PORT=${process.env.PORT}  RAILWAY_PORT=${process.env.RAILWAY_PORT}  实际使用端口=${PORT}`);
+
 // 启动服务器
 const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`=================================`);
     console.log(`🌾 农智管家后端服务已启动`);
     console.log(`📍 访问地址: http://0.0.0.0:${PORT}`);
+    console.log(`🔍 健康检查: GET http://0.0.0.0:${PORT}/health → OK`);
     console.log(`=================================`);
     console.log(`API状态:`);
     console.log(`  - 天气API: ${QWEATHER_KEY ? '✅ 已配置' : '❌ 未配置'}`);
