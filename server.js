@@ -392,16 +392,18 @@ app.get('/api/health', (req, res) => {
 });
 
 // 启动服务器
-app.listen(PORT, () => {
+// 关键修改：添加 '0.0.0.0' 作为第二个参数
+// 这表示监听所有网络接口，允许外部（如Railway网关）访问
+app.listen(PORT, '0.0.0.0', () => {
     console.log(`=================================`);
     console.log(`🌾 农智管家后端服务已启动`);
-    console.log(`📍 访问地址: http://localhost:${PORT}`);
+    console.log(`📍 访问地址: http://0.0.0.0:${PORT}`); // 修改这里，更准确地反映监听地址
     console.log(`=================================`);
     console.log(`API状态:`);
-    console.log(`  - 天气API: ${QWEATHER_KEY ? '✅ 已配置' : '❌ 未配置'}`);
-    console.log(`  - 百度AI: ${BAIDU_API_KEY ? '✅ 已配置' : '❌ 未配置'}`);
-    console.log(`  - 大模型: ${LLM_API_KEY ? '✅ 已配置' : '❌ 未配置'}`);
-    console.log(`  - 市场行情: ✅ 已启用`);
-    console.log(`  - 传感器数据: ✅ 已启用`);
+    console.log(` - 天气API: ${QWEATHER_KEY ? '✅ 已配置' : '❌ 未配置'}`);
+    console.log(` - 百度AI: ${BAIDU_API_KEY ? '✅ 已配置' : '❌ 未配置'}`);
+    console.log(` - 大模型: ${LLM_API_KEY ? '✅ 已配置' : '❌ 未配置'}`);
+    console.log(` - 市场行情: ✅ 已启用`);
+    console.log(` - 传感器数据: ✅ 已启用`);
     console.log(`=================================`);
 });
